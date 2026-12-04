@@ -110,6 +110,9 @@ The Configurator VM includes retry logic:
 - After first run, failures trigger retry with exponential backoff
 - Configurable via `retry_count` and `retry_wait` in config files
 - Failed profile refreshes can roll back to previous working version
+- A render failure while applying a new AppConfig version logs `profile_render_failed` (application, environment,
+  appconfig_profile, profile, profile_version) before the VM errors. Not logged on first run, or for facter or S3
+  fallback profiles
 
 ### Secrets Integration
 
