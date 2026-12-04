@@ -45,8 +45,15 @@ RSpec.describe ConfigOMat::Op::GenerateAllTemplates do
       template_defs: template_defs, dependencies: dependencies, applied_profiles: applied_profiles,
       applying_profile: applying_profile, generated_templates: generated_templates,
       compiled_templates: compiled_templates, runtime_directory: runtime_directory,
-      logger: logger
+      profile_defs: profile_defs, logger: logger
     )
+  end
+
+  let(:profile_defs) do
+    {
+      source0: ConfigOMat::Profile.new(application: 'app', environment: 'web', profile: 'source0'),
+      source1: ConfigOMat::Profile.new(application: 'app', environment: 'web', profile: 'src1')
+    }
   end
 
   let(:logger) { nil }
@@ -154,6 +161,34 @@ RSpec.describe ConfigOMat::Op::GenerateAllTemplates do
             source1: [{ contents: [an_instance_of(JSON::ParserError)] }]
           )
         end
+
+        context 'with a logger', logger: true do
+          it "logs the failure with the deployment's application, environment, profile and version" do
+            expect(@messages).to include(
+              contain_exactly(
+                :error, :profile_render_failed,
+                a_hash_including(
+                  application: 'app', environment: 'web', appconfig_profile: 'src1', profile: :source1,
+                  profile_version: '3', errors: { source1: an_instance_of(String) }
+                )
+              )
+            )
+          end
+        end
+
+        context 'when it was loaded from the S3 fallback', logger: true do
+          let(:applying_profile) do
+            ConfigOMat::LoadedProfile.new(
+              ConfigOMat::LoadedAppconfigProfile.new(:source1, '3', '{"answer: 181', 'application/json', true),
+              nil
+            )
+          end
+
+          it 'errors without logging profile_render_failed' do
+            expect(result.errors?).to be true
+            expect(@messages.map { |m| m[1] }).not_to include(:profile_render_failed)
+          end
+        end
       end
     end
 
@@ -208,6 +243,10 @@ RSpec.describe ConfigOMat::Op::GenerateAllTemplates do
       expect(result.errors).to match(
         templ1: [an_instance_of(NoMethodError)]
       )
+    end
+
+    it 'writes none of the templates that did render' do
+      expect(Dir.children(runtime_directory)).to be_empty
     end
   end
 end

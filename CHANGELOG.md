@@ -1,3 +1,13 @@
+## 0.5.9
+
+BUG FIXES:
+
+* A running configurator that fails to parse or render a new AppConfig profile version logs `profile_render_failed` at
+  `error`, with `application`, `environment`, `appconfig_profile`, `profile` and `profile_version`, then exits as
+  before. It's logged only while a new version is being applied, not on a first run, and never for facter or S3
+  fallback profiles.
+* Templates are written only once all of them render, so a failure leaves every output file as it was.
+
 ## 0.5.8
 
 BUG FIXES:
