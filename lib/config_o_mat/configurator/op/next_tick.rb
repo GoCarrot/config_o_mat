@@ -47,10 +47,11 @@ module ConfigOMat
         # I'm calling Kernel.sleep directly so that tests can easily stub it out.
         Kernel.sleep PAUSE_INTERVAL
 
-        if Time.now.to_i - last_refresh_time > refresh_interval
+        now = Time.now.to_i
+        if now - last_refresh_time > refresh_interval
           self.next_state = :refreshing_profiles
           # Stored here too because a failed refresh doesn't write memory, and the next try should wait an interval.
-          self.last_refresh_time = Time.now.to_i
+          self.last_refresh_time = now
         else
           self.next_state = :running
         end

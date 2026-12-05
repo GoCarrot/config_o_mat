@@ -23,8 +23,7 @@ module ConfigOMat
 
       # @return [:retry, :resume, :fail]
       def call
-        # After first run, only a refresh fails with no profile being applied. Go back to running and let the next
-        # refresh try again, instead of exiting and re-receiving every profile on restart.
+        # After first run, only a refresh fails with no profile being applied. The next refresh tries again.
         if applying_profile.nil?
           logger&.error(:refresh_failed, state: error_op.state_name, op: error_op.op.name, errors: error_op.errors)
           return :resume

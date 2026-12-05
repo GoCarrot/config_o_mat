@@ -85,7 +85,6 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
     end
   end
 
-  # After first run only a refresh fails with no profile being applied.
   context 'when no profile is being applied' do
     let(:applying_profile) { nil }
 
