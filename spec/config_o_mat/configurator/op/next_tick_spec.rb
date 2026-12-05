@@ -65,7 +65,8 @@ RSpec.describe ConfigOMat::Op::NextTick do
       expect(state).to have_attributes(
         next_state: :running,
         run_count: run_count + 1,
-        retries_left: retry_count
+        retries_left: retry_count,
+        last_refresh_time: last_refresh_time
       )
     end
 
@@ -85,7 +86,8 @@ RSpec.describe ConfigOMat::Op::NextTick do
       expect(state).to have_attributes(
         next_state: :refreshing_profiles,
         run_count: run_count + 1,
-        retries_left: retry_count
+        retries_left: retry_count,
+        last_refresh_time: be_within(1).of(Time.now.to_i)
       )
     end
 
