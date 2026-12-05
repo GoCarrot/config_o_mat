@@ -63,7 +63,7 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
 
   context 'when it can retry' do
     it 'proceeds with the retry' do
-      expect(result).to be true
+      expect(result).to eq :retry
     end
   end
 
@@ -71,7 +71,7 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
     let(:retries_left) { 0 }
 
     it 'cannot retry' do
-      expect(result).to be false
+      expect(result).to eq :fail
     end
 
     context 'with a logger', logger: true do
@@ -85,19 +85,18 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
     end
   end
 
+  # After first run only a refresh fails with no profile being applied.
   context 'when no profile is being applied' do
     let(:applying_profile) { nil }
 
-    it 'cannot retry' do
-      expect(result).to be false
+    it 'resumes running' do
+      expect(result).to eq :resume
     end
 
     context 'with a logger', logger: true do
-      it 'logs that it cannot retry' do
+      it 'logs that the refresh failed' do
         expect(@messages).to include(
-          contain_exactly(
-            :error, :cannot_retry, a_hash_including(reason: 'not applying profile')
-          )
+          contain_exactly(:error, :refresh_failed, a_hash_including(errors: errors))
         )
       end
     end
