@@ -21,22 +21,24 @@ module ConfigOMat
     class RetriesLeft < LifecycleVM::CondBase
       reads :error_op, :retries_left, :applying_profile
 
+      # @return [:retry, :resume, :fail]
       def call
-        logger&.error(:retry_from_failure, state: error_op.state_name, op: error_op.op.name, errors: error_op.errors)
-
-        # If we aren't currently applying a profile then there's nothing for us to retry.
+        # After first run, only a refresh fails with no profile being applied. Go back to running and let the next
+        # refresh try again, instead of exiting and re-receiving every profile on restart.
         if applying_profile.nil?
-          logger&.error(:cannot_retry, reason: 'not applying profile')
-          return false
+          logger&.error(:refresh_failed, state: error_op.state_name, op: error_op.op.name, errors: error_op.errors)
+          return :resume
         end
+
+        logger&.error(:retry_from_failure, state: error_op.state_name, op: error_op.op.name, errors: error_op.errors)
 
         # If we're out of retries, well, no more retrying
         if retries_left.zero?
           logger&.error(:cannot_retry, reason: 'out of retries')
-          return false
+          return :fail
         end
 
-        true
+        :retry
       end
     end
   end

@@ -24,7 +24,7 @@ module ConfigOMat
       PAUSE_INTERVAL = 1
 
       reads :last_refresh_time, :refresh_interval, :run_count, :retry_count, :gc_stat, :gc_compact
-      writes :next_state, :run_count, :retries_left
+      writes :next_state, :run_count, :retries_left, :last_refresh_time
 
       def call
         self.run_count += 1
@@ -49,6 +49,8 @@ module ConfigOMat
 
         if Time.now.to_i - last_refresh_time > refresh_interval
           self.next_state = :refreshing_profiles
+          # Stored here too because a failed refresh doesn't write memory, and the next try should wait an interval.
+          self.last_refresh_time = Time.now.to_i
         else
           self.next_state = :running
         end
