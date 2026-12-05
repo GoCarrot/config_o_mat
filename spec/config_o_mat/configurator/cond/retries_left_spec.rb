@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+require 'lifecycle_vm/vm'
+
 require 'config_o_mat/configurator/cond/retries_left'
 
 require 'config_o_mat/configurator/memory'
