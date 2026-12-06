@@ -14,7 +14,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-require 'config_o_mat/configurator/cond/retries_left'
+require 'lifecycle_vm/vm'
+
+require 'config_o_mat/configurator/cond/recovery_action'
 
 require 'config_o_mat/configurator/memory'
 require 'config_o_mat/shared/types'
@@ -22,7 +24,7 @@ require 'config_o_mat/configurator/op/stage_one_profile'
 
 require 'logsformyfamily'
 
-RSpec.describe ConfigOMat::Cond::RetriesLeft do
+RSpec.describe ConfigOMat::Cond::RecoveryAction do
   def perform
     described_class.call(state)
   end
@@ -61,7 +63,7 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
 
   context 'when it can retry' do
     it 'proceeds with the retry' do
-      expect(result).to be true
+      expect(result).to eq :retry
     end
   end
 
@@ -69,7 +71,7 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
     let(:retries_left) { 0 }
 
     it 'cannot retry' do
-      expect(result).to be false
+      expect(result).to eq :fail
     end
 
     context 'with a logger', logger: true do
@@ -86,16 +88,14 @@ RSpec.describe ConfigOMat::Cond::RetriesLeft do
   context 'when no profile is being applied' do
     let(:applying_profile) { nil }
 
-    it 'cannot retry' do
-      expect(result).to be false
+    it 'resumes running' do
+      expect(result).to eq :resume
     end
 
     context 'with a logger', logger: true do
-      it 'logs that it cannot retry' do
+      it 'logs that the refresh failed' do
         expect(@messages).to include(
-          contain_exactly(
-            :error, :cannot_retry, a_hash_including(reason: 'not applying profile')
-          )
+          contain_exactly(:error, :refresh_failed, a_hash_including(errors: errors))
         )
       end
     end

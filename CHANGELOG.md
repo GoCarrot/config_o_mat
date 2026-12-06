@@ -1,3 +1,11 @@
+## 0.5.10
+
+BUG FIXES:
+
+* A running configurator no longer exits when a refresh fails (an AppConfig throttle or 5xx with no S3 fallback, or a
+  secrets load failure). It logs `refresh_failed` at `error` and tries again after `refresh_interval`. A failure on
+  first run still exits.
+
 ## 0.5.9
 
 BUG FIXES:

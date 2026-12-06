@@ -170,4 +170,57 @@ RSpec.describe ConfigOMat::Configurator::VM do
       expect(log.map { |l| l[1] }).not_to include(:profile_render_failed)
     end
   end
+
+  context 'when AppConfig fails one refresh' do
+    let(:served) { ['2', { answer: 43 }] }
+    let(:calls) { [] }
+
+    before do
+      fail_next = true
+      seen = calls
+      served_version = served
+      appconfig.stub_responses(:get_configuration, proc do |request|
+        seen << request.params[:client_configuration_version]
+        if fail_next
+          fail_next = false
+          'ThrottlingException'
+        else
+          version, body = served_version
+          { content: StringIO.new(body.to_json), configuration_version: version, content_type: 'application/json' }
+        end
+      end)
+    end
+
+    it 'stays up, logs the failure, and applies the next refresh' do
+      vm, still_running = run(10)
+
+      expect(still_running).to be true
+      expect(vm.errors?).to be false
+      expect(log).to include([:error, :refresh_failed, hash_including(errors: hash_including(:app))])
+      expect(File.read(rendered_path)).to eq 'answer=43'
+      expect(calls).to start_with('1', '1', '2')
+    end
+  end
+
+  context 'when AppConfig keeps failing' do
+    let(:calls) { [] }
+
+    before do
+      seen = calls
+      appconfig.stub_responses(:get_configuration, proc do |request|
+        seen << request
+        'ThrottlingException'
+      end)
+      memory.refresh_interval = 5
+    end
+
+    # The VM starts with a refresh due (last_refresh_time 0), and that refresh fails. The first tick refreshes and
+    # fails again; after that the next try waits refresh_interval.
+    it 'waits a refresh interval between attempts' do
+      _vm, still_running = run(10)
+
+      expect(still_running).to be true
+      expect(calls.size).to eq 2
+    end
+  end
 end

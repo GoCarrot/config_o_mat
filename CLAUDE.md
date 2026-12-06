@@ -107,7 +107,8 @@ Services can use different restart strategies:
 
 The Configurator VM includes retry logic:
 - On first run, any operation failure causes the VM to fail immediately
-- After first run, failures trigger retry with exponential backoff
+- After first run, a failed profile apply retries with exponential backoff; a failed refresh logs `refresh_failed` and
+  waits for the next `refresh_interval`
 - Configurable via `retry_count` and `retry_wait` in config files
 - Failed profile refreshes can roll back to previous working version
 - A render failure while applying a new AppConfig version logs `profile_render_failed` (application, environment,
