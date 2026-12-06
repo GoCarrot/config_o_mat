@@ -16,7 +16,7 @@
 
 require 'lifecycle_vm/vm'
 
-require 'config_o_mat/configurator/cond/retries_left'
+require 'config_o_mat/configurator/cond/recovery_action'
 
 require 'config_o_mat/configurator/memory'
 require 'config_o_mat/shared/types'
@@ -24,7 +24,7 @@ require 'config_o_mat/configurator/op/stage_one_profile'
 
 require 'logsformyfamily'
 
-RSpec.describe ConfigOMat::Cond::RetriesLeft do
+RSpec.describe ConfigOMat::Cond::RecoveryAction do
   def perform
     described_class.call(state)
   end

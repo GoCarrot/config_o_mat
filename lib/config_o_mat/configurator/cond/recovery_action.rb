@@ -18,7 +18,7 @@ require 'lifecycle_vm/cond_base'
 
 module ConfigOMat
   module Cond
-    class RetriesLeft < LifecycleVM::CondBase
+    class RecoveryAction < LifecycleVM::CondBase
       reads :error_op, :retries_left, :applying_profile
 
       # @return [:retry, :resume, :fail]

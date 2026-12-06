@@ -107,7 +107,7 @@ module ConfigOMat
            when: {
              true => :fail,
              false => {
-               case: Cond::RetriesLeft,
+               case: Cond::RecoveryAction,
                when: {
                  retry: { do: Op::WaitRetry, then: :refreshing_profile },
                  resume: :running,
