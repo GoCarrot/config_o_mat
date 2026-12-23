@@ -112,8 +112,7 @@ The Configurator VM includes retry logic:
 - Configurable via `retry_count` and `retry_wait` in config files
 - Failed profile refreshes can roll back to previous working version
 - A facter refresh missing a top-level key (a fact name, e.g. `ec2_metadata`) that the current profile has logs
-  `facter_keys_missing` (warning) and drops the whole new snapshot, keeping the current profile; it isn't an error.
-  Per-device facts (`ipaddress_<iface>`, `blockdevice_<disk>_size`, etc.) are ignored for this check
+  `facter_keys_missing` (warning) and drops the whole new snapshot, keeping the current profile; it isn't an error
 - A render failure while applying a new AppConfig version logs `profile_render_failed` (application, environment,
   appconfig_profile, profile, profile_version) before the VM errors. Not logged on first run, or for facter or S3
   fallback profiles

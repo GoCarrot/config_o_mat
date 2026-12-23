@@ -170,30 +170,6 @@ RSpec.describe ConfigOMat::Configurator::VM do
       expect(log).to include([:warning, :facter_keys_missing, hash_including(name: :facter, keys: [:ec2_tags])])
       expect(log.map { |l| l[1] }).not_to include(:profile_render_failed)
     end
-
-    # Interfaces and disks come and go; that must not freeze the host's facts.
-    context 'when only per-device facts disappear' do
-      before do
-        with_devices = facts(true).merge('blockdevice_sda_size' => 1)
-        allow(Facter).to receive(:to_hash).and_invoke(-> { Marshal.load(Marshal.dump(with_devices)) })
-        @good_facts = ConfigOMat::LoadedProfile.new(ConfigOMat::LoadedFacterProfile.new(:facter), nil)
-
-        refreshed = facts(true).tap do |f|
-          f['ec2_tags'] = { 'Name' => 'db' }
-          f.delete('ipaddress_en0')
-        end
-        allow(Facter).to receive(:to_hash).and_invoke(-> { Marshal.load(Marshal.dump(refreshed)) })
-      end
-
-      it 'renders the refreshed facts without warning' do
-        vm, still_running = run(50)
-
-        expect(still_running).to be true
-        expect(vm.errors?).to be false
-        expect(File.read(rendered_path)).to eq 'name=db'
-        expect(log.map { |l| l[1] }).not_to include(:facter_keys_missing)
-      end
-    end
   end
 
   context 'when AppConfig fails one refresh' do
