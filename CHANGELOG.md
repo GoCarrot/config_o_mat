@@ -1,3 +1,12 @@
+## 0.5.11
+
+BUG FIXES:
+
+* A facter refresh that is missing a top-level key the current facter profile has (e.g. `ec2_metadata` after an EC2
+  metadata hiccup) no longer replaces it. The configurator logs `facter_keys_missing` at `warning`, with `name`,
+  `version` and `keys`, keeps the current facts, and tries again on the next refresh. Previously the partial profile
+  was applied and template rendering failed with `KeyError`, exiting the configurator.
+
 ## 0.5.10
 
 BUG FIXES:
