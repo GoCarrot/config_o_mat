@@ -174,11 +174,14 @@ RSpec.describe ConfigOMat::Configurator::VM do
     # Interfaces and disks come and go; that must not freeze the host's facts.
     context 'when only per-device facts disappear' do
       before do
-        with_devices = facts(true).merge('ipaddress_en0' => '10.0.0.1', 'blockdevice_sda_size' => 1)
+        with_devices = facts(true).merge('blockdevice_sda_size' => 1)
         allow(Facter).to receive(:to_hash).and_invoke(-> { Marshal.load(Marshal.dump(with_devices)) })
         @good_facts = ConfigOMat::LoadedProfile.new(ConfigOMat::LoadedFacterProfile.new(:facter), nil)
 
-        refreshed = facts(true).tap { |f| f['ec2_tags'] = { 'Name' => 'db' } }
+        refreshed = facts(true).tap do |f|
+          f['ec2_tags'] = { 'Name' => 'db' }
+          f.delete('ipaddress_en0')
+        end
         allow(Facter).to receive(:to_hash).and_invoke(-> { Marshal.load(Marshal.dump(refreshed)) })
       end
 
