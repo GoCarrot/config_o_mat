@@ -46,6 +46,15 @@ module ConfigOMat
           return
         end
 
+        missing = new_profile.missing_keys_from(applying_profile)
+        if !missing.empty?
+          logger&.warning(
+            :facter_keys_missing,
+            name: profile_name, version: profile_version, keys: missing
+          )
+          return
+        end
+
         logger&.notice(
           :updated_profile,
           name: profile_name, previous_version: profile_version, new_version: new_profile.version

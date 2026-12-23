@@ -161,12 +161,13 @@ RSpec.describe ConfigOMat::Configurator::VM do
     end
 
     # Rolling back a deployment can't fix lost facts, so this must never reach the rollback alarm.
-    it 'exits with an error, keeps the old output, and logs no profile_render_failed' do
+    it 'stays up, keeps the old output, and warns without logging profile_render_failed' do
       vm, still_running = run(50)
 
-      expect(still_running).to be false
-      expect(vm.errors?).to be true
+      expect(still_running).to be true
+      expect(vm.errors?).to be false
       expect(File.read(rendered_path)).to eq 'name=web'
+      expect(log).to include([:warning, :facter_keys_missing, hash_including(name: :facter, keys: [:ec2_tags])])
       expect(log.map { |l| l[1] }).not_to include(:profile_render_failed)
     end
   end

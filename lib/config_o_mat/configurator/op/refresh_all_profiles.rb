@@ -43,10 +43,20 @@ module ConfigOMat
     private
 
       def refresh_facter_profile(profile_name)
-        current_version = applied_profiles&.fetch(profile_name, nil)&.version
+        current = applied_profiles&.fetch(profile_name, nil)
+        current_version = current&.version
         new_profile = ConfigOMat::LoadedFacterProfile.new(profile_name)
 
         return if new_profile.version == current_version
+
+        missing = current ? new_profile.missing_keys_from(current) : []
+        if !missing.empty?
+          logger&.warning(
+            :facter_keys_missing,
+            name: profile_name, version: current_version, keys: missing
+          )
+          return
+        end
 
         logger&.notice(
           :updated_profile,
