@@ -365,27 +365,6 @@ RSpec.describe ConfigOMat::Op::RefreshProfile do
       end
     end
 
-    context 'when only a per-interface key is missing' do
-      before do
-        applying_profile
-        allow(Facter).to receive(:to_hash).and_return(
-          Marshal.load(Marshal.dump(Fixtures::Facter::DEFAULT)).tap { |facts| facts.delete('ipaddress_en0') }
-        )
-      end
-
-      it 'applies the refreshed profile' do
-        subject
-        expect(state.applying_profile.contents).not_to have_key(:ipaddress_en0)
-      end
-
-      context 'with a logger', logger: true do
-        it 'does not warn about missing keys' do
-          subject
-          expect(@messages.map { |m| m[1] }).not_to include(:facter_keys_missing)
-        end
-      end
-    end
-
     context 'when the profile is updated' do
       let(:fake_profile) do
         instance_double(

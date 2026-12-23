@@ -214,8 +214,9 @@ module ConfigOMat
       {"memory" => [{"system" => ["capacity", "available_bytes", "used", "used_bytes", "available"] }] }
     ].freeze
 
-    # Legacy per-interface facts (ipaddress_eth0, ...) come and go with the host's interfaces.
-    PER_INTERFACE_KEY = /\A(?:ipaddress6?|macaddress|mtu|netmask6?|network6?|scope6)_/.freeze
+    # Legacy per-device facts (ipaddress_eth0, blockdevice_sda_size, ...) come and go with the host's
+    # interfaces and disks.
+    PER_DEVICE_KEY = /\A(?:ipaddress6?|macaddress|mtu|netmask6?|network6?|scope6|blockdevice)_/.freeze
 
     attr_reader :name, :version, :contents
 
@@ -244,7 +245,7 @@ module ConfigOMat
     end
 
     def missing_keys_from(previous)
-      (previous.contents.keys - contents.keys).reject { |key| key.to_s.match?(PER_INTERFACE_KEY) }
+      (previous.contents.keys - contents.keys).reject { |key| key.to_s.match?(PER_DEVICE_KEY) }
     end
 
     def eql?(other)
