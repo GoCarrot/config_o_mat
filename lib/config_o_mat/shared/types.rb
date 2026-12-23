@@ -240,6 +240,11 @@ module ConfigOMat
       @contents
     end
 
+    # Top-level keys the previous profile has that this one lacks.
+    def missing_keys_from(previous)
+      previous.contents.keys - contents.keys
+    end
+
     def eql?(other)
       return false if !super(other)
       return false if other.version != version || other.name != name

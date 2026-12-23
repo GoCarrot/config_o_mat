@@ -350,7 +350,7 @@ RSpec.describe ConfigOMat::Op::RefreshProfile do
 
       it 'keeps applying_profile' do
         subject
-        expect(state.applying_profile).to equal applying_profile
+        expect(state.applying_profile).to eq applying_profile
       end
 
       it 'does not error' do
