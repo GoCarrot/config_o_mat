@@ -2,10 +2,13 @@
 
 BUG FIXES:
 
-* A facter refresh that is missing a top-level key the current facter profile has (e.g. `ec2_metadata` after an EC2
-  metadata hiccup) no longer replaces it. The configurator logs `facter_keys_missing` at `warning`, with `name`,
-  `version` and `keys`, keeps the current facts, and tries again on the next refresh. Previously the partial profile
-  was applied and template rendering failed with `KeyError`, exiting the configurator.
+* A facter refresh that is missing a top-level key the current facter profile has (e.g. when `ec2_metadata` goes
+  missing) no longer replaces it. The configurator logs `facter_keys_missing` at `warning`, with `name`, `version` and
+  `keys`, keeps the current facts, and tries again on the next refresh. Previously the partial profile was applied and
+  template rendering failed with `KeyError`, exiting the configurator.
+* Facts that legitimately disappear, such as per-interface or per-disk facts (`ipaddress_<iface>`,
+  `blockdevice_<disk>_size`), also trigger this. The configurator keeps all of its old facts until those keys return
+  or it restarts, and warns on every refresh.
 
 ## 0.5.10
 
