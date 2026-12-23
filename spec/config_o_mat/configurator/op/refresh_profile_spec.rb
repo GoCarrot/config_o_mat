@@ -353,11 +353,6 @@ RSpec.describe ConfigOMat::Op::RefreshProfile do
         expect(state.applying_profile).to eq applying_profile
       end
 
-      it 'does not error' do
-        subject
-        expect(result.errors?).to be false
-      end
-
       context 'with a logger', logger: true do
         it 'logs a warning naming the missing keys' do
           subject

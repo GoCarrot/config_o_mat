@@ -240,7 +240,6 @@ module ConfigOMat
       @contents
     end
 
-    # Top-level keys the previous profile has that this one lacks.
     def missing_keys_from(previous)
       previous.contents.keys - contents.keys
     end

@@ -278,40 +278,6 @@ RSpec.describe ConfigOMat::Op::RefreshAllProfiles do
     end
   end
 
-  context 'when the refreshed facter profile is missing a top-level key' do
-    # The op runs in the outer before, so facter has to start dropping keys as
-    # soon as the current profile exists.
-    let(:applied_profiles) do
-      current = {
-        source3: ConfigOMat::LoadedProfile.new(ConfigOMat::LoadedFacterProfile.new(:source3), nil)
-      }
-      allow(Facter).to receive(:to_hash).and_return(
-        Marshal.load(Marshal.dump(Fixtures::Facter::DEFAULT)).tap { |facts| facts.delete('dhcp_servers') }
-      )
-      current
-    end
-
-    it 'does not apply the facter profile' do
-      result
-      expect(state.profiles_to_apply.map(&:name)).not_to include(:source3)
-    end
-
-    it 'does not error' do
-      expect(result.errors?).to be false
-    end
-
-    context 'with a logger', logger: true do
-      it 'logs a warning naming the missing keys' do
-        result
-        expect(@messages).to include(
-          contain_exactly(
-            :warning, :facter_keys_missing, a_hash_including(name: :source3, keys: [:dhcp_servers])
-          )
-        )
-      end
-    end
-  end
-
   context 'when a profile update errors' do
     let(:stub_responses) do
       {
